@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:M;src:url(font.ttf);font-weight:100 900}body{margin:0}</style><canvas id=c></canvas>
+<script type=module>
+await document.fonts.load('900 40px M');
+const ep=new URLSearchParams(location.search).get('ep');if(!/^[\w-]+$/.test(ep))throw Error('bad episode id');
+const m=await import(`/episodes/${ep}.js`);const f=m.build();window.meta={duration:m.duration,events:m.events,lines:m.lines||[]};
+window.frame=t=>{f(t);return document.getElementById('c').toDataURL('image/jpeg',.93)};window.ready=1</script>
