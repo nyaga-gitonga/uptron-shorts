@@ -7,7 +7,7 @@ Dry comedy about video-game logic. **Bop** (mint-green cube head, orange beanie,
 
 New characters arrive gradually: at most one new recurring character every three episodes, starting from episode 4. Each needs one clear comic trait and a silhouette unlike the others. Add it to `src/engine.js` as a `makeName` function and describe it here. Never change an existing design.
 
-**The Narrator** (never seen) is a wise, warm, unhurried storyteller, as if this were a grand nature documentary. He builds intrigue, then calmly contradicts what we just saw ("He did not have this."). He pities Bop and quietly respects Slab.
+**The Narrator** (never seen) is a wise, warm, unhurried British storyteller, as if this were a grand nature documentary. He builds intrigue, then calmly contradicts what we just saw ("He did not have this."). He pities Bop and quietly respects Slab.
 
 ## Calls to action
 Every episode has two, spoken by the narrator, woven into the joke and different every time. Each takes under 5 seconds and never stops the story.

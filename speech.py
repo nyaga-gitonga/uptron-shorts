@@ -11,9 +11,9 @@ SR=48000; d=os.environ.get('TTS_DIR',os.path.expanduser('~/.cache/uptron-tts'));
 # One fixed voice per character, blended from the engine's stock voices (never an imitation of a real person).
 # full=True gives very short lines the livelier delivery the engine normally keeps for longer sentences.
 CAST={
- 'narrator':dict(mix=[('am_onyx',.55),('am_michael',.45)],lang='en-us',full=False,warm=True),  # deep, warm, unhurried storyteller
+ 'narrator':dict(mix=[('bm_george',.5),('bm_lewis',.5)],lang='en-gb',full=False,warm=True),   # warm British documentary storyteller (chosen by Nyaga)
  'bop':dict(mix=[('am_fenrir',1)],lang='en-us',full=True),                                     # bright, over-excited
- 'slab':dict(mix=[('bm_george',.6),('bm_lewis',.4)],lang='en-gb',full=True),                   # dry, unbothered
+ 'slab':dict(mix=[('am_onyx',.7),('am_michael',.3)],lang='en-us',full=True),                   # deep, lazy American, unbothered
  'system':dict(mix=[('af_heart',1)],lang='en-us',full=False)}                                  # the game itself
 k=Kokoro(f'{d}/kokoro-v1.0.onnx',f'{d}/voices-v1.0.bin')
 asr=sherpa_onnx.OfflineRecognizer.from_whisper(encoder=W+'encoder.int8.onnx',decoder=W+'decoder.int8.onnx',tokens=W+'tokens.txt',num_threads=2)
