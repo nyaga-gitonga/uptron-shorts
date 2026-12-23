@@ -1,5 +1,5 @@
 // EP 1 — "3 years of training" : Bop masters the impossible jump. Slab took the bridge.
-import {THREE,Stage,makeBop,makeSlab,makeDuck,box,at,sign,mat,canvasTex,seg,lerp,ease,mix3,rnd,clamp,outBack,lip,retime} from '/src/engine.js';
+import {THREE,Stage,makeBop,makeSlab,makeDuck,box,at,sign,mat,canvasTex,seg,lerp,ease,mix3,rnd,clamp,outBack,lip,retime,makeLava,makeEmbers} from '/src/engine.js';
 export const duration=46.3;const STORY=28;
 // [video time, story time]: stretches the action so the narrator has room to land each joke
 const Q=retime([[0,0],[2.5,1.75],[3.8,3.4],[5.05,4.65],[6.5,4.7],[7.1,5.2],[8.2,5.98],[8.5,6.28],[8.7,6.5],[10.4,6.54],[10.8,7],[11.8,8.02],[12.6,8.5],[13.15,9.1],[14.8,9.2],[15.16,9.56],[15.6,10],[17.6,10.4],[18.2,11],[22.6,13],[24.3,14.5],[25.15,15.35],[26.95,16.4],[28.8,18.2],[30.5,19.6],[31.4,20.5],[33.7,22.2],[39.2,24],[41.2,25.3],[41.45,25.55],[42.85,26.95],[46.3,28]]);
@@ -36,15 +36,14 @@ const storyEvents=[
  {t:22.25,type:'crickets',d:.9},{t:25.3,type:'click'},{t:25.55,type:'alarm'},{t:26.75,type:'poof'},{t:27.1,type:'pop'}];
 export const events=[...storyEvents.map(e=>({...e,t:Q.inv(e.t),...(e.to?{to:Q.inv(e.to)}:{})})),{t:34.7,type:'music',to:41.2,style:'lounge'},{t:35.3,type:'pop'},{t:36.35,type:'click'},{t:36.45,type:'ding'},{t:43.05,type:'music',to:46.25,style:'lounge'}];
 export function build(){
- const S=new Stage(),sc=S.scene;S.sky('#3f8cff','#ffd9b8');
+ const S=new Stage(),sc=S.scene;S.sky('#2f4fd8','#ffb07a');
  // lava
- const lt=canvasTex(512,512,(x)=>{x.fillStyle='#ff5a1f';x.fillRect(0,0,512,512);for(let i=0;i<70;i++){const s=20+rnd(i)*70;x.fillStyle=['#ff8a1f','#ffc23a','#f03a16'][i%3];const a=rnd(i+200)*512,b=rnd(i+400)*512;for(const dx of[0,-512])for(const dy of[0,-512])x.fillRect(a+dx,b+dy,s,s*.6)}});
- lt.wrapS=lt.wrapT=THREE.RepeatWrapping;lt.repeat.set(9,9);const lava=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshBasicMaterial({map:lt}));lava.rotation.x=-Math.PI/2;lava.position.y=-4.6;sc.add(lava);
+ const lava=makeLava();lava.position.y=-4.6;sc.add(lava);const embers=makeEmbers();sc.add(embers);const glow=new THREE.PointLight(0xff5a1a,70,12,1.8);glow.position.set(0,-3.2,1.2);sc.add(glow);
  // platforms
- const plat=(x0,x1,z0,z1,c,c2)=>{const g=new THREE.Group(),w=x1-x0,d=z1-z0;g.add(at(box(w,.5,d,c,.1),(x0+x1)/2,-.25,(z0+z1)/2),at(box(w-.3,5,d-.3,c2,.1),(x0+x1)/2,-2.9,(z0+z1)/2));for(let i=0;i<w/.9;i++)g.add(at(box(.45,.12,.06,0xffffff,.02),x0+.45+i*.9,-.25,z1+.01));sc.add(g)};
+ const plat=(x0,x1,z0,z1,c,c2)=>{const g=new THREE.Group(),w=x1-x0,d=z1-z0;g.add(at(box(w,.5,d,c,.1),(x0+x1)/2,-.25,(z0+z1)/2),at(box(w-.3,5,d-.3,c2,.1),(x0+x1)/2,-2.9,(z0+z1)/2));g.add(at(box(w-.2,.1,.06,mat(c,{emissive:c,emissiveIntensity:.5}),.02),(x0+x1)/2,-.33,z1+.01));for(let i=0;i<w/1.3;i++)g.add(at(box(.9,4.2,.1,mat(c2,{roughness:.35}),.05),x0+.75+i*1.3,-3,z1-.13));for(let i=0;i<w/1.45;i++)for(let j=0;j<d/1.45;j++)g.add(at(box(1.36,.08,1.36,mat(c,{roughness:.3}),.03),x0+.78+i*1.45,.0,z0+.78+j*1.45));sc.add(g)};
  plat(-7,-2,-7.4,1.6,0x36c9ff,0x2670c9);plat(2,11,-7.4,1.6,0xffd23f,0xd98a1f);
  // wall hiding the bridge, spanning the gap
- const wall=new THREE.Group();for(let i=0;i<9;i++)for(let j=0;j<6;j++)wall.add(at(box(1.46,1.46,.5,(i+j)%2?0x8d6bff:0x7a55f0,.08),-6+i*1.5,-3.6+j*1.5,-2.2));wall.add(at(box(13.4,8.9,.2,0x4a2fb8,.02),0,.12,-2.42));sc.add(wall);
+ const wall=new THREE.Group();const wc=[0x6a45e0,0x7a55f0,0x5d3bd0,0x8460f5];for(let i=0;i<9;i++)for(let j=0;j<6;j++){const q=rnd(i*7+j*13),dz=q>.6?.12:q<.2?-.1:0;wall.add(at(box(1.42,1.42,.5,mat(wc[Math.floor(q*3.99)],{roughness:.4+q*.3}),.1),-6+i*1.5,-3.6+j*1.5,-2.2+dz));if(q>.72)wall.add(at(box(.7,.7,.12,mat(0x9d80ff,{roughness:.3}),.06),-6+i*1.5,-3.6+j*1.5,-1.86))}for(const x of[-3.75,3.75]){wall.add(at(box(.3,.8,.25,0x2b2350,.06),x,2.6,-1.85),at(box(.2,.56,.2,mat(0xffe2a0,{emissive:0xffb040,emissiveIntensity:3}),.06),x,2.6,-1.76));}wall.add(at(box(13.6,.3,.8,0x3a2590,.08),0,4.75,-2.2));wall.add(at(box(13.4,8.9,.2,0x4a2fb8,.02),0,.12,-2.42));sc.add(wall);
  const s1=at(sign(3.4,1.35,['LEVEL 999','IMPOSSIBLE'],{bg:'#ff3d5e',fg:'#fff',glow:.35}),0,3.75,-1.85);sc.add(s1);
  // hammer
  const hammer=at(new THREE.Group(),0,8.4,0);hammer.add(at(box(.24,5.6,.24,0xe8e8f5,.06),0,-2.8,0),at(box(2.2,1.3,1.3,0xff3d5e,.18),0,-6,0),at(box(.3,1.4,1.4,0xffffff,.08),-.6,-6,0),at(box(.3,1.4,1.4,0xffffff,.08),.6,-6,0));sc.add(hammer);
@@ -64,7 +63,7 @@ export function build(){
  const bop=makeBop(),slab=makeSlab(),duck=makeDuck();sc.add(bop.root,slab.root,duck);slab.arms[0].add(cup);cup.position.set(0,-.72,.12);cup.rotation.x=1.3;
  // particles
  const parts=[...Array(70)].map((_,i)=>{const m=box(.16,.16,.05,[0xffd23f,0xff5a7a,0x36c9ff,0x2fe07a,0xffffff][i%5],.02);m.castShadow=false;sc.add(m);return m});
- const drops=[...Array(16)].map((_,i)=>{const m=box(.28,.28,.28,mat(i%2?0xffc23a:0xff6a1f,{emissive:0xff5a00,emissiveIntensity:.6}),.05);sc.add(m);return m});
+ const drops=[...Array(26)].map((_,i)=>{const m=box(.28,.28,.28,mat(i%2?0xffc23a:0xff6a1f,{emissive:0xff5a00,emissiveIntensity:.6}),.05);sc.add(m);return m});
  const burst=(arr,t,x,y,z,v,up,g)=>arr.forEach((m,i)=>{m.visible=t>=0&&t<2.2;if(!m.visible)return;const a=rnd(i+3)*6.283,s=v*(.4+rnd(i+50));m.position.set(x+Math.cos(a)*s*t,y+up*(.6+rnd(i+90)*.7)*t-g*t*t,z+Math.sin(a)*s*t*.6);m.rotation.set(t*7*rnd(i),t*9*rnd(i+7),t*5);});
  const arc=(k,x0,x1,h,y0=0,y1=0)=>[lerp(x0,x1,k),lerp(y0,y1,k)+4*h*k*(1-k)];
  const slabSit=(t,f={},o={})=>{slab.put(5.6,.05,-.35,0);slab.sit({al:[-1.35,.05],ar:[-.5,.1],...o});slab.face.set({lid:.45,mouth:'flat',stache:1,...f,talk:lip('slab',now)})};
@@ -72,7 +71,7 @@ export function build(){
  const hookCam=(t)=>S.look([-1.2,2.1,6.3-t*.35],[-2.35,1.75,0],42);
  const setB=bop.face.set.bind(bop.face);let now=0;bop.face.set=o=>setB({...o,talk:lip('bop',now)});
  return T=>{const t=Q.at(T);now=T;
-  lt.offset.set(t*.02,Math.sin(t)*.03);hammer.rotation.z=Math.sin((t-.55)*2.6)*.85;duck.visible=false;parts.forEach(p=>p.visible=false);drops.forEach(p=>p.visible=false);btn.position.y=.94;slabSit(t);
+  lava.material.uniforms.t.value=T;embers.tick(T);hammer.rotation.z=Math.sin((t-.55)*2.6)*.85;duck.visible=false;parts.forEach(p=>p.visible=false);drops.forEach(p=>p.visible=false);btn.position.y=.94;slabSit(t);
   let red=0,white=0;if(t>14.5&&t<26.95)hammer.rotation.z=-1.15;if(t>=26.95)hammer.rotation.z=Math.sin((t-STORY-.55)*2.6)*.85;
   const wide=(z=13.6,sh=0)=>S.look([1.2,3.4,z],[.1,1.75,0],50,0,sh,t);
   if(t<1.75){start(t);hookCam(t)}

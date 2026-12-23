@@ -6,7 +6,7 @@ The studio behind **Bop & Slab**, a series of original blocky-comedy YouTube Sho
 |---|---|
 | `./setup.sh` | installs the speech engine and proof-listener (about 560 MB, checksum-verified) |
 | `node render.mjs ep01 stills 0,3,21` | test frames in `out/` |
-| `./make.sh ep01` | finished 1080x1920 video in `out/ep01.mp4` (about 10 minutes on 2 CPU cores) |
+| `./make.sh ep01` | finished 1080x1920 video in `out/ep01.mp4` (15 to 20 minutes on 2 CPU cores) |
 | `./check.sh ep01` | technical checks and a contact sheet |
 | `./publish.sh ep01` | uploads the video to the public `media` branch and prints its URL |
 

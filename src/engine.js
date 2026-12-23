@@ -1,6 +1,7 @@
 // Blocky-toon engine: original cast, props, camera and captions. Everything is a pure function of time.
 import * as THREE from './three.module.js';
 import {RoundedBoxGeometry} from './RoundedBoxGeometry.js';
+import {RoomEnvironment} from './RoomEnvironment.js';
 export {THREE};
 export const W=1080,H=1920;
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -15,7 +16,7 @@ export const lip=(who,t)=>window.speech?.lip?.[who]?.[Math.max(0,Math.round(t*30
 export const retime=p=>{const f=(x,i,j)=>{for(let n=1;n<p.length;n++)if(x<=p[n][i]||n===p.length-1)return lerp(p[n-1][j],p[n][j],clamp((x-p[n-1][i])/(p[n][i]-p[n-1][i])))};return{at:x=>f(x,0,1),inv:x=>f(x,1,0)}};
 export const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 
-export function mat(c,o={}){return new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:0,...o})}
+export function mat(c,o={}){return new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:0,...o})}
 export function box(w,h,d,c,r=.08,o){const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.01,h/2.01,d/2.01)),c.isMaterial?c:mat(c,o));m.castShadow=m.receiveShadow=true;return m}
 export function at(o,x,y,z){o.position.set(x,y,z);return o}
 export function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
@@ -38,8 +39,8 @@ class Face{
     for(const s of[-1,1]){const ex=w/2+s*108,rw=62*size,rh=80*size;x.save();
       if(eyes==='x'){x.strokeStyle=I;x.lineWidth=24;x.beginPath();x.moveTo(ex-42,ey-42);x.lineTo(ex+42,ey+42);x.moveTo(ex+42,ey-42);x.lineTo(ex-42,ey+42);x.stroke()}
       else if(eyes==='happy'){x.strokeStyle=I;x.lineWidth=26;x.beginPath();x.arc(ex,ey+26,48,Math.PI*1.1,Math.PI*1.9);x.stroke()}
-      else{x.beginPath();x.roundRect(ex-rw,ey-rh,rw*2,rh*2,46*size);x.fillStyle='#fff';x.fill();x.clip();
-        x.fillStyle=I;x.beginPath();x.roundRect(ex-32+px*32,ey-42+py*38,64,84,26);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ex+10+px*32,ey-18+py*38,12,0,7);x.fill();
+      else{x.beginPath();x.roundRect(ex-rw,ey-rh,rw*2,rh*2,46*size);const eg=x.createLinearGradient(0,ey-rh,0,ey+rh);eg.addColorStop(0,'#c9cfe6');eg.addColorStop(.3,'#ffffff');x.fillStyle=eg;x.fill();x.clip();
+        x.fillStyle=I;x.beginPath();x.roundRect(ex-32+px*32,ey-42+py*38,64,84,26);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ex+11+px*32,ey-18+py*38,14,0,7);x.fill();x.globalAlpha=.55;x.beginPath();x.arc(ex-13+px*32,ey+20+py*38,7,0,7);x.fill();x.globalAlpha=1;
         if(lid>0){x.fillStyle=this.skin;x.fillRect(ex-rw-4,ey-rh-4,rw*2+8,(rh*2+8)*lid);x.fillStyle=I;x.fillRect(ex-rw,ey-rh+(rh*2)*lid-6,rw*2,12)}}
       x.restore();
       if(brow){x.strokeStyle=I;x.lineWidth=24;x.beginPath();const b=ey-rh-24;x.moveTo(ex-52*s,b+brow*30);x.lineTo(ex+48*s,b-brow*26);x.stroke()}}
@@ -51,6 +52,7 @@ class Face{
     else if(mouth==='o'){x.ellipse(mx,my,30,38,0,0,7);x.fill()}
     else if(mouth==='open'){x.roundRect(mx-86,my-48,172,108,[20,20,70,70]);x.fill();x.save();x.clip();x.fillStyle='#ff5c7a';x.beginPath();x.ellipse(mx,my+62,60,38,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(mx-70,my-50,140,22);x.restore()}
     else if(mouth==='teeth'){x.roundRect(mx-84,my-32,168,62,18);x.fillStyle='#fff';x.fill();x.stroke();x.lineWidth=8;x.beginPath();for(let i=-2;i<3;i++){x.moveTo(mx+i*30,my-28);x.lineTo(mx+i*30,my+26)}x.moveTo(mx-80,my);x.lineTo(mx+80,my);x.stroke()}
+    if(!stache){x.globalAlpha=.2;x.fillStyle='#ff7a5e';for(const s of[-1,1]){x.beginPath();x.ellipse(w/2+s*182,h*.66,34,20,0,0,7);x.fill()}x.globalAlpha=1}
     if(stache){x.fillStyle='#4a2f27';x.beginPath();x.roundRect(mx-98,my-62,196,42,[30,30,8,8]);x.fill()}
     if(sweat||tear){x.fillStyle='#6fd6ff';const dx=sweat?w*.9:w/2+108,dy=sweat?h*.16+sweat*70:ey+90+tear*90;x.beginPath();x.moveTo(dx,dy-42);x.quadraticCurveTo(dx+38,dy+14,dx,dy+32);x.quadraticCurveTo(dx-38,dy+14,dx,dy-42);x.fill()}
     this.tex.needsUpdate=true}}
@@ -79,24 +81,43 @@ export class Char{
 // THE CAST (original characters — keep these designs consistent between episodes)
 export const makeBop=()=>new Char({skin:0x5fe3b0,shirt:0x7a3ff2,pants:0x2b2350,shoe:0xffffff,deco(c){const y=c.H[1];
   c.head.add(at(box(1.34,.34,1.14,0xff7a2f,.14),0,y-.02,0),at(box(1.38,.16,1.18,0xffb23f,.07),0,y-.2,0),at(box(.32,.32,.32,0xffffff,.13),0,y+.28,0));
-  c.torso.add(at(box(.5,.22,.05,0x5a27c9,.02),0,.2,.3))}});
+  c.torso.add(at(box(.52,.24,.07,0x5a27c9,.03),0,.2,.3),at(box(.98,.12,.66,0x5a27c9,.05),0,.05,0),at(box(1.0,.26,.34,0x8f5bff,.12),0,.72,-.26));for(const s of[-1,1])c.torso.add(at(box(.045,.24,.045,0xffffff,.02),s*.13,.6,.31));
+  for(let i=0;i<7;i++)c.head.add(at(box(.07,.17,.05,0xffc870,.02),-.54+i*.18,y-.2,.595))}});
 export const makeSlab=()=>new Char({skin:0x7f9bd1,shirt:0xff5a7a,pants:0xf4e3c1,shoe:0x8b5a3c,head:[1.02,1.62,.95],torso:[.95,.95,.62],leg:.55,deco(c){
   [[-.27,.7],[.22,.55],[-.12,.3],[.3,.2],[-.33,.12]].forEach(([x,y],i)=>c.torso.add(at(box(.17,.17,.04,i%2?0xffffff:0xffd23f,.02),x,y,.31)));
-  c.head.add(at(box(.5,.12,.6,0x33406b,.05),0,c.H[1]+.03,0))}});
+  c.head.add(at(box(.5,.12,.6,0x33406b,.05),0,c.H[1]+.03,0),at(box(1.08,.1,.5,0x33406b,.04),0,c.H[1]-.02,-.24));for(const s of[-1,1]){c.torso.add(at(box(.3,.1,.1,0xff8a9f,.04),s*.2,.9,.27));c.head.add(at(box(.12,.3,.26,0x7f9bd1,.05),s*.54,.75,0))}}});
 export function makeDuck(){const g=new THREE.Group();const w=0xffffff;g.add(at(box(.55,.45,.75,w,.14),0,.42,0),at(box(.4,.45,.4,w,.12),0,.85,.28),at(box(.26,.1,.24,0xff9a1f,.04),0,.8,.56));
   for(const s of[-1,1]){g.add(at(box(.05,.1,.08,0x1d1a2b,.02),s*.2,.92,.36));g.add(at(box(.13,.2,.2,0xff9a1f,.04),s*.14,.1,0))}
   g.add(at(box(.32,.12,.32,0xffd23f,.03),0,1.12,.28));for(const[x,z]of[[-.11,.17],[.11,.17],[0,.39],[-.11,.39],[.11,.39]])g.add(at(box(.08,.14,.08,0xffd23f,.02),x,1.22,z));return g}
 
 // ---------- stage ----------
+// Molten lava: moving crust with glowing cracks.
+export function makeLava(size=120){const m=new THREE.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec2 p;varying float d;void main(){p=position.xy;vec4 v=modelViewMatrix*vec4(position,1.);d=-v.z;gl_Position=projectionMatrix*v;}',
+  fragmentShader:`varying vec2 p;varying float d;uniform float t;vec2 h(vec2 q){return fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5453);}
+  void main(){vec2 q=p*.75+vec2(t*.12,sin(t*.4)*.15);vec2 n=floor(q),f=fract(q);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=.5+.42*sin(t*.7+6.283*h(n+g));vec2 r=abs(g+o-f);float e=max(r.x,r.y)+.25*min(r.x,r.y);if(e<a){b=a;a=e;}else if(e<b)b=e;}
+  float c=1.-smoothstep(.02,.34,b-a);vec3 col=mix(vec3(.42,.045,.02),vec3(.95,.2,.03),smoothstep(.75,.1,a));col=mix(col,vec3(1.,.8,.28),c);col+=vec3(.5,.18,0.)*pow(c,3.);
+  col=mix(col,vec3(1.,.55,.32),smoothstep(22.,75.,d));gl_FragColor=vec4(col,1.);
+  }`});const l=new THREE.Mesh(new THREE.PlaneGeometry(size,size),m);l.rotation.x=-Math.PI/2;return l}
+// Drifting glowing embers.
+export function makeEmbers(n=46){const g=new THREE.Group();for(let i=0;i<n;i++)g.add(new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.07),new THREE.MeshBasicMaterial({color:i%3?0xffb347:0xff6a2a,toneMapped:false})));
+  g.tick=t=>g.children.forEach((m,i)=>{const k=(rnd(i)+t*(.08+.1*rnd(i+9)))%1;m.position.set(-1.7+rnd(i+30)*3.4+Math.sin(t*1.3+i)*.2,-4.4+k*11,-1.6+rnd(i+60)*3);m.scale.setScalar((1-k)*(.6+rnd(i+5)));m.rotation.set(t+i,t*1.4,0)});return g}
 export class Stage{
   constructor(){
-    this.r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});this.r.setSize(W,H,false);this.r.shadowMap.enabled=true;this.r.shadowMap.type=THREE.PCFSoftShadowMap;this.r.toneMapping=THREE.NoToneMapping;
+    this.r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});this.r.setSize(W,H,false);this.r.shadowMap.enabled=true;this.r.shadowMap.type=THREE.PCFSoftShadowMap;this.r.toneMapping=THREE.ACESFilmicToneMapping;this.r.toneMappingExposure=.72;
     this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(42,W/H,.1,200);
-    this.scene.add(new THREE.HemisphereLight(0xffffff,0xb89cff,1.75));const s=this.sun=new THREE.DirectionalLight(0xfff1d6,2.5);s.position.set(7,16,12);s.castShadow=true;s.shadow.mapSize.set(2048,2048);s.shadow.bias=-.0006;s.shadow.normalBias=.03;const k=s.shadow.camera;k.left=-14;k.right=14;k.top=14;k.bottom=-14;k.far=50;this.scene.add(s);
-    this.out=document.getElementById('c');this.out.width=W;this.out.height=H;this.x=this.out.getContext('2d')}
+    const pm=new THREE.PMREMGenerator(this.r);this.scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;this.scene.environmentIntensity=.34;
+    this.hemi=new THREE.HemisphereLight(0xc4d2ff,0xff9a6a,.95);this.scene.add(this.hemi);this.rim=new THREE.DirectionalLight(0xffa0d0,1.5);this.rim.position.set(-9,7,-9);this.scene.add(this.rim);const s=this.sun=new THREE.DirectionalLight(0xffe6c4,3.0);s.position.set(7,16,12);s.castShadow=true;s.shadow.mapSize.set(2048,2048);s.shadow.bias=-.0006;s.shadow.normalBias=.03;const k=s.shadow.camera;k.left=-14;k.right=14;k.top=14;k.bottom=-14;k.far=50;this.scene.add(s);
+    this.out=document.getElementById('c');this.out.width=W;this.out.height=H;this.x=this.out.getContext('2d');
+    const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')};this.b1=mk(270,480);this.b2=mk(270,480);
+    this.vig=canvasTex(270,480,(x,w,h)=>{let g=x.createRadialGradient(w/2,h*.48,h*.3,w/2,h*.48,h*.68);g.addColorStop(0,'rgba(20,5,45,0)');g.addColorStop(1,'rgba(20,5,45,.5)');x.fillStyle=g;x.fillRect(0,0,w,h)}).image}
   sky(top,bot){this.scene.background=canvasTex(8,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,w,h)});this.scene.fog=new THREE.Fog(bot,28,75)}
   look(p,q,fov=42,roll=0,shake=0,t=0){const c=this.cam;c.fov=fov;c.updateProjectionMatrix();const n=Math.round(t*30);c.position.set(p[0]+(rnd(n)-.5)*shake,p[1]+(rnd(n+99)-.5)*shake,p[2]);c.up.set(Math.sin(roll),Math.cos(roll),0);c.lookAt(...q)}
-  draw(){this.r.render(this.scene,this.cam);this.x.globalAlpha=1;this.x.drawImage(this.r.domElement,0,0)}
+  draw(){this.r.render(this.scene,this.cam);this.x.globalAlpha=1;this.x.filter='saturate(1.28) contrast(1.07)';this.x.drawImage(this.r.domElement,0,0);this.x.filter='none';
+    // film finish: glow around bright areas, warm light spill from the sun side, vignette
+    const a=this.b1,b=this.b2,x=this.x;a.filter='none';a.drawImage(this.r.domElement,0,0,270,480);b.clearRect(0,0,270,480);b.filter='brightness(.56) contrast(4) blur(9px)';b.drawImage(a.canvas,0,0);
+    x.imageSmoothingQuality='high';x.globalCompositeOperation='screen';x.globalAlpha=.42;x.drawImage(b.canvas,0,0,W,H);
+    const g=x.createRadialGradient(W*1.05,-80,60,W*1.05,-80,1500);g.addColorStop(0,'rgba(255,190,110,.34)');g.addColorStop(1,'rgba(255,150,90,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.globalCompositeOperation='source-over';x.drawImage(this.vig,0,0,W,H)}
   flash(c,a){if(a>0){this.x.globalAlpha=a;this.x.fillStyle=c;this.x.fillRect(0,0,W,H);this.x.globalAlpha=1}}
   // Automatic subtitles: every spoken line, a few words at a time, except lines marked `big` (those have their own caption).
   subs(t,y=1320){for(const l of window.speech?.subs||[]){if(l.big||t<l.t||t>=l.end+.12)continue;

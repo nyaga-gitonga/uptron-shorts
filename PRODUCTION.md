@@ -25,6 +25,7 @@ No begging, guilt, fake giveaways, false claims or "like if you agree". Log both
 - Original work only: no Roblox (or other game) names, logos, avatars, maps or sounds in the picture, title, description or tags.
 
 ## Craft
+- **Look: cinematic, not flat.** The engine already grades every frame (film tone mapping, glow, warm sun spill, vignette, rim light). Each episode adds its own richly dressed set: layered depth, varied panels and materials, glowing accents, something moving in the background, and a sky and light colour that suit the mood. Keep colours saturated; if faces look washed out, lower the lights. Avoid extra point lights (at most one): they slow rendering badly.
 - Episodes export `duration`, `events` and `build()`; the frame function depends only on `t`. Use `episodes/ep01.js` as the reference.
 - Captions: at most 2 lines and about 4 words a line, centred at y 390 to 470, clear of faces and signs. Keep important action between y 300 and 1350, away from the right edge, where YouTube draws its buttons.
 - Faces fill the frame for reactions. A character must not be cut off by the edge unless that is the joke.
@@ -36,7 +37,7 @@ No begging, guilt, fake giveaways, false claims or "like if you agree". Log both
 
 ## Publishing checklist
 0. `./setup.sh` once per machine installs the speech engine.
-   Rendering takes about 25 s per second of video on 2 cores, so run `make.sh` in the background with a log and wait for it to finish.
+   Rendering takes about 25 s per second of video on 2 cores (roughly 15 to 20 minutes an episode), so run `make.sh` in the background with a log and wait for it to finish.
 1. `./make.sh epNN`, then `./check.sh epNN` must print OK.
 2. Look at the contact sheet. Is the joke clear without sound? Is anything cut off, overlapping, misspelt or unsafe? If in doubt, fix it. If it cannot be fixed, do not publish.
 3. `./publish.sh epNN`, then schedule the printed URL.
