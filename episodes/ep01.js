@@ -1,35 +1,40 @@
 // EP 1 — "3 years of training" : Bop masters the impossible jump. Slab took the bridge.
-import {THREE,Stage,makeBop,makeSlab,makeDuck,box,at,sign,mat,canvasTex,seg,lerp,ease,mix3,rnd,clamp,outBack,lip} from '/src/engine.js';
-export const duration=28;
+import {THREE,Stage,makeBop,makeSlab,makeDuck,box,at,sign,mat,canvasTex,seg,lerp,ease,mix3,rnd,clamp,outBack,lip,retime} from '/src/engine.js';
+export const duration=46.3;const STORY=28;
+// [video time, story time]: stretches the action so the narrator has room to land each joke
+const Q=retime([[0,0],[2.5,1.75],[3.8,3.4],[5.05,4.65],[6.5,4.7],[7.1,5.2],[8.2,5.98],[8.5,6.28],[8.7,6.5],[10.4,6.54],[10.8,7],[11.8,8.02],[12.6,8.5],[13.15,9.1],[14.8,9.2],[15.16,9.56],[15.6,10],[17.6,10.4],[18.2,11],[22.6,13],[24.3,14.5],[25.15,15.35],[26.95,16.4],[28.8,18.2],[30.5,19.6],[31.4,20.5],[33.7,22.2],[39.2,24],[41.2,25.3],[41.45,25.55],[42.85,26.95],[46.3,28]]);
 const A=[[3.4,1],[5.2,212],[7.0,4812],[9.2,9998],[10.4,9999]];
-// Spoken lines. `cut` stops a line short; `text` is the subtitle, `say` overrides what is spoken.
+// Spoken lines, in video time. `cut` stops a line short; `big` lines have their own large caption.
 export const lines=[
- {t:.05,who:'bop',text:'I trained three years...',speed:.9},
- {t:1.72,who:'bop',text:'...for this one jump.',say:'For this one jump.',speed:.9},
- {t:3.45,who:'bop',text:'Easy!',speed:1.05},
- {t:5.22,who:'bop',text:'Okay, now I got th-',say:'Okay, now I got this one.',cut:5.98,speed:1.35},
- {t:8.0,who:'bop',text:'I did it!',speed:1.1},
- {t:9.72,who:'bop',text:'Ow.',speed:.95},
- {t:10.5,who:'bop',text:'Attempt nine thousand, nine hundred and ninety nine.',speed:1.2},
- {t:13.02,who:'bop',text:"Yes! I'm a legend!",speed:1.0},
- {t:15.42,who:'slab',text:'Oh. Hey.',speed:1.0},
- {t:16.45,who:'bop',text:'How did you get here?!',speed:.95},
- {t:18.3,who:'slab',text:'The bridge.',speed:.92},
- {t:20.75,who:'bop',text:"There's a bridge?",speed:.85},
- {t:24.05,who:'slab',text:'What does this do?',speed:1.0},
- {t:25.6,who:'system',text:'All progress deleted.',speed:1.1},
- {t:27.02,who:'bop',text:'Three years...',speed:1.1,gain:.8}];
-export const events=[
- {t:0,type:'music',to:14.45,style:'hype'},{t:16.0,type:'music',to:23.0,style:'lounge'},
+ {t:.05,who:'narrator',text:'This boy trained three long years... for one jump.',speed:.9,big:1},
+ {t:3.9,who:'narrator',text:"What he didn't know... would ruin his entire life.",speed:.95},
+ {t:7.2,who:'bop',text:'I got this, I got th-',say:'I got this, I got this.',cut:8.2,speed:1.3},
+ {t:8.65,who:'narrator',text:'He did not have this.',speed:.9},
+ {t:11.8,who:'bop',text:'I did it!',speed:1},
+ {t:13.0,who:'narrator',text:'He did not, in fact, do it.',speed:.95},
+ {t:15.55,who:'narrator',text:"We don't talk about that one.",speed:1},
+ {t:17.75,who:'narrator',text:'But on attempt nine thousand, nine hundred and ninety-nine... the boy flew.',speed:1,numbers:1},
+ {t:22.68,who:'bop',text:"Yes! I'm a legend!",speed:1,big:1},
+ {t:25.2,who:'slab',text:'Oh. Hey, man.',speed:.92,big:1},
+ {t:27.05,who:'bop',text:'Wait... how did you get here?!',speed:1,big:1},
+ {t:28.9,who:'slab',text:'I took the bridge.',speed:.92,big:1},
+ {t:31.2,who:'narrator',text:'There was always... a bridge.',speed:.9},
+ {t:34.75,who:'narrator',text:"If you feel his pain, subscribe. It's free. Unlike his therapy.",speed:.95},
+ {t:39.3,who:'slab',text:'Huh. What does this do?',speed:.95,big:1},
+ {t:41.5,who:'system',text:'All progress deleted.',speed:1.1,big:1},
+ {t:43.0,who:'narrator',text:'Comment "bridge". Somebody has to tell him.',speed:.95}];
+const storyEvents=[
+ {t:0,type:'music',to:14.45,style:'hype'},{t:16.0,type:'music',to:22.15,style:'lounge'},
  {t:1.75,type:'whoosh'},
  {t:3.4,type:'pop'},{t:3.95,type:'jump'},{t:4.4,type:'splat'},{t:4.75,type:'slide',d:.35},{t:5.0,type:'sizzle'},
  {t:5.2,type:'pop'},{t:5.75,type:'jump'},{t:5.98,type:'bonk'},{t:6.25,type:'splat'},{t:6.6,type:'slide',d:.4},
  {t:7.0,type:'pop'},{t:7.5,type:'jump'},{t:8.02,type:'land'},{t:8.1,type:'ding'},{t:8.55,type:'slip'},{t:9.0,type:'sizzle'},
  {t:9.2,type:'pop'},{t:9.55,type:'splat'},
- {t:10.4,type:'pop'},{t:11.0,type:'slowmo',d:1.9},{t:12.0,type:'whoosh'},{t:13.0,type:'land'},{t:13.05,type:'win'},
+ {t:10.4,type:'pop'},{t:11.0,type:'slowmo',d:4.2},{t:12.0,type:'whoosh'},{t:13.0,type:'land'},{t:13.05,type:'win'},
  {t:14.45,type:'scratch'},{t:14.75,type:'slurp'},
  {t:19.6,type:'whoosh'},{t:20.3,type:'quack'},{t:21.3,type:'quack'},
- {t:22.5,type:'crickets',d:1.4},{t:25.3,type:'click'},{t:25.55,type:'alarm'},{t:26.75,type:'poof'},{t:27.1,type:'pop'}];
+ {t:22.25,type:'crickets',d:.9},{t:25.3,type:'click'},{t:25.55,type:'alarm'},{t:26.75,type:'poof'},{t:27.1,type:'pop'}];
+export const events=[...storyEvents.map(e=>({...e,t:Q.inv(e.t),...(e.to?{to:Q.inv(e.to)}:{})})),{t:34.7,type:'music',to:41.2,style:'lounge'},{t:35.3,type:'pop'},{t:36.35,type:'click'},{t:36.45,type:'ding'},{t:43.05,type:'music',to:46.25,style:'lounge'}];
 export function build(){
  const S=new Stage(),sc=S.scene;S.sky('#3f8cff','#ffd9b8');
  // lava
@@ -62,13 +67,13 @@ export function build(){
  const drops=[...Array(16)].map((_,i)=>{const m=box(.28,.28,.28,mat(i%2?0xffc23a:0xff6a1f,{emissive:0xff5a00,emissiveIntensity:.6}),.05);sc.add(m);return m});
  const burst=(arr,t,x,y,z,v,up,g)=>arr.forEach((m,i)=>{m.visible=t>=0&&t<2.2;if(!m.visible)return;const a=rnd(i+3)*6.283,s=v*(.4+rnd(i+50));m.position.set(x+Math.cos(a)*s*t,y+up*(.6+rnd(i+90)*.7)*t-g*t*t,z+Math.sin(a)*s*t*.6);m.rotation.set(t*7*rnd(i),t*9*rnd(i+7),t*5);});
  const arc=(k,x0,x1,h,y0=0,y1=0)=>[lerp(x0,x1,k),lerp(y0,y1,k)+4*h*k*(1-k)];
- const slabSit=(t,f={},o={})=>{slab.put(5.6,.05,-.35,0);slab.sit({al:[-1.35,.05],ar:[-.5,.1],...o});slab.face.set({lid:.45,mouth:'flat',stache:1,...f,talk:lip('slab',t)})};
+ const slabSit=(t,f={},o={})=>{slab.put(5.6,.05,-.35,0);slab.sit({al:[-1.35,.05],ar:[-.5,.1],...o});slab.face.set({lid:.45,mouth:'flat',stache:1,...f,talk:lip('slab',now)})};
  const start=(t)=>{bop.put(-2.75,0,0,.25).idle(t*2.2,{al:[Math.sin(t*50)*.05,.15],ar:[Math.sin(t*50+1)*.05,.15]});bop.face.set({size:1.05,px:.35,py:.3,mouth:'teeth',brow:-.6,sweat:1})};
  const hookCam=(t)=>S.look([-1.2,2.1,6.3-t*.35],[-2.35,1.75,0],42);
  const setB=bop.face.set.bind(bop.face);let now=0;bop.face.set=o=>setB({...o,talk:lip('bop',now)});
- return t=>{now=t;
+ return T=>{const t=Q.at(T);now=T;
   lt.offset.set(t*.02,Math.sin(t)*.03);hammer.rotation.z=Math.sin((t-.55)*2.6)*.85;duck.visible=false;parts.forEach(p=>p.visible=false);drops.forEach(p=>p.visible=false);btn.position.y=.94;slabSit(t);
-  let red=0,white=0;if(t>14.5&&t<26.95)hammer.rotation.z=-1.15;if(t>=26.95)hammer.rotation.z=Math.sin((t-duration-.55)*2.6)*.85;
+  let red=0,white=0;if(t>14.5&&t<26.95)hammer.rotation.z=-1.15;if(t>=26.95)hammer.rotation.z=Math.sin((t-STORY-.55)*2.6)*.85;
   const wide=(z=13.6,sh=0)=>S.look([1.2,3.4,z],[.1,1.75,0],50,0,sh,t);
   if(t<1.75){start(t);hookCam(t)}
   else if(t<3.4){const k=ease(seg(t,1.75,2.15));start(t);bop.face.set({size:1.1,px:.5,mouth:'o',brow:-.6,sweat:1});const z=lerp(5.7,13.6,k);S.look([lerp(-1.2,1.2,k),lerp(2.1,3.4,k),z],mix3([-2.35,1.75,0],[.1,1.75,0],k),lerp(42,50,k))}
@@ -100,16 +105,16 @@ export function build(){
   else if(t<18.2){bop.put(3,0,0,.7).pose({al:[-1.5-Math.sin(t*14)*.35,.5],ar:[-1.5+Math.sin(t*17)*.3,.5],nod:Math.sin(t*20)*.06,lean:.1});bop.face.set({size:1.2,px:.6,mouth:'teeth',brow:-1});S.look([3.6,1.9,lerp(6,5,seg(t,16.4,18.2))],[3.1,2.0,0],44,.05,.05,t)}
   else if(t<19.6){bop.put(3,0,0,1.2).idle(t);slabSit(t,{lid:.45,px:-.8,mouth:'flat'},{turn:-.35,ar:[-.5-1.9*outBack(seg(t,18.9,19.15)),.35]});S.look([5.2,2,lerp(6.2,5.6,seg(t,18.2,19.6))],[5.5,2.2,0],44)}
   else if(t<22.2){const k=ease(seg(t,19.6,20.5));bop.put(2.9,0,.4,2.6).idle(t);bop.face.set({mouth:'o'});duck.visible=true;const d=t-19.6;duck.position.set(lerp(-3.4,2.8,d/2.6),.2+Math.abs(Math.sin(d*9))*.12,-5);duck.rotation.set(0,Math.PI/2-.45,Math.sin(d*9)*.12);S.look(mix3([3,3.2,13],[.5,11,.3],k),mix3([1.5,2,0],[0,.9,-5.5],k),lerp(44,60,k))}
-  else if(t<24){const u=t-22.2;const tw=u>1&&Math.sin(t*45)>.2;bop.put(3,0,0,.1).pose({al:[0,.08],ar:[0,.08]});bop.face.set({size:u>1?.9:1,lid:tw?.35:.12,mouth:'flat'});S.look([3,1.95,lerp(5.2,3.5,u/1.8)],[3,1.75,0],38)}
+  else if(t<24){const u=t-22.2;const tw=u>1&&Math.sin(t*45)>.2;bop.put(3,0,0,.1).pose({al:[0,.08],ar:[0,.08]});bop.face.set({size:u>1?.9:1,lid:tw?.35:.12,mouth:now>38?'sad':'flat',px:now>35.4&&now<36.9?0:0,py:now>35.4&&now<36.9?-.9:0,tear:now>37.9?seg(now,37.9,39.1):0});S.look([3,1.95,lerp(5.2,3.5,u/1.8)],[3,1.75,0],38)}
   else if(t<25.55){const k=ease(seg(t,24.75,25.25)),pr=t>25.3;bop.put(2.4,0,-.5,1).idle(t);bop.face.set({px:.8,size:1.15,mouth:'o',brow:-.9});slabSit(t,{lid:.4,px:-.7,py:.6,mouth:'flat'},{al:[-1.2-.15*k,-.05],turn:-.45,tilt:.32*k,al:[lerp(-1.35,-1.05,k),lerp(.05,1.0,k)]});cup.visible=false;btn.position.y=pr?.84:.94;S.look([4.3,2.1,lerp(6.6,5.7,seg(t,24,25.5))],[4.75,1.9,0],46)}
   else if(t<26.95){const u=t-25.55,g=seg(u,1.05,1.3);btn.position.y=.84;bop.put(3,0,0,.15).flail(t*.8);bop.face.set({size:1.25,mouth:'open',brow:-1});if(u>.95)bop.body.scale.set(1-ease(g),1+g*2.5,1-ease(g));S.look([3.2,2,5.6],[3,1.75,0],42,0,.16,t);red=.28+.2*Math.sin(u*22);if(u>1.15)burst(parts,u-1.2,3,1.2,0,3,3,2)}
-  else{start(t-duration);const k=seg(t,26.95,27.2);bop.squash(lerp(.4,1,outBack(k)));bop.face.set({size:1.05,px:.35,py:.3,mouth:'teeth',brow:-.6,sweat:1});hookCam(0);white=.7*(1-seg(t,26.95,27.12))}
+  else{start(t-STORY);const k=seg(t,26.95,27.2);bop.squash(lerp(.4,1,outBack(k)));bop.face.set({size:1.05,px:.35,py:.3,mouth:'teeth',brow:-.6,sweat:1});hookCam(0);white=.7*(1-seg(t,26.95,27.12))}
   cup.visible=!(t>=24&&t<25.55);
   S.draw();S.flash('#ff0020',red);S.flash('#fff',white);
-  S.cap(t,-.2,1.75,['I TRAINED','*3 YEARS'],{size:140});S.cap(t,1.75,3.4,['FOR THIS','*ONE JUMP'],{size:140});
+  S.cap(t,-.2,1.75,['THIS BOY TRAINED','*3 LONG YEARS'],{size:140});S.cap(t,1.75,3.4,['FOR','*ONE JUMP'],{size:140});
   A.forEach(([a,n],i)=>{const e=i<4?A[i+1][0]:13;S.cap(t,a,e,['ATTEMPT','*'+n.toLocaleString('en-US')],{y:390,size:118})});
-  S.sub(t,3.45,4.3,'Easy!');S.sub(t,5.22,5.98,'Okay, now I got th-');S.sub(t,8,8.7,'I did it!');S.sub(t,9.72,10.35,'Ow.');S.sub(t,27.05,28,'Three years...');
-  S.cap(t,13.05,14.5,['YES!',"*I'M A LEGEND!"],{size:140,rot:-.05,shake:10});S.cap(t,15.45,16.4,['Oh. Hey.'],{size:130});
-  S.cap(t,16.45,18.2,['HOW DID YOU','*GET HERE?!'],{size:128,shake:10});S.cap(t,18.3,19.6,['The bridge.'],{size:130});S.cap(t,20.75,22.2,["THERE'S A",'*BRIDGE?!'],{y:1240,size:120});
-  S.cap(t,24.05,25.3,["What does this do?"],{size:112});S.cap(t,25.6,26.95,['ALL PROGRESS','*DELETED'],{size:130,hi:'#ff4a5e',shake:14});
+  S.subs(T);S.subscribe(T,35.3,36.35,38.9);
+  S.cap(t,13.05,14.5,['YES!',"*I'M A LEGEND!"],{size:140,rot:-.05,shake:10});S.cap(t,15.45,16.4,['Oh. Hey, man.'],{size:130});
+  S.cap(t,16.45,18.2,['WAIT... HOW DID','*YOU GET HERE?!'],{size:128,shake:10});S.cap(t,18.3,19.6,['I took the bridge.'],{size:130});
+  S.cap(t,24.05,25.3,["Huh.","What does this do?"],{size:112});S.cap(t,25.6,26.95,['ALL PROGRESS','*DELETED'],{size:130,hi:'#ff4a5e',shake:14});S.cap(T,43,46.3,['COMMENT','*"BRIDGE"'],{size:140});
  }}

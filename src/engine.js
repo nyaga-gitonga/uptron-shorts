@@ -11,6 +11,8 @@ export const outBack=k=>1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
 export const mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
 // how open a character's mouth is right now (0..1), from the recorded speech
 export const lip=(who,t)=>window.speech?.lip?.[who]?.[Math.max(0,Math.round(t*30))]||0;
+// Re-time a story: pairs of [finished-video time, story time]. at() maps forwards, inv() maps back.
+export const retime=p=>{const f=(x,i,j)=>{for(let n=1;n<p.length;n++)if(x<=p[n][i]||n===p.length-1)return lerp(p[n-1][j],p[n][j],clamp((x-p[n-1][i])/(p[n][i]-p[n-1][i])))};return{at:x=>f(x,0,1),inv:x=>f(x,1,0)}};
 export const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 
 export function mat(c,o={}){return new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:0,...o})}
@@ -96,8 +98,14 @@ export class Stage{
   look(p,q,fov=42,roll=0,shake=0,t=0){const c=this.cam;c.fov=fov;c.updateProjectionMatrix();const n=Math.round(t*30);c.position.set(p[0]+(rnd(n)-.5)*shake,p[1]+(rnd(n+99)-.5)*shake,p[2]);c.up.set(Math.sin(roll),Math.cos(roll),0);c.lookAt(...q)}
   draw(){this.r.render(this.scene,this.cam);this.x.globalAlpha=1;this.x.drawImage(this.r.domElement,0,0)}
   flash(c,a){if(a>0){this.x.globalAlpha=a;this.x.fillStyle=c;this.x.fillRect(0,0,W,H);this.x.globalAlpha=1}}
-  // Spoken-line subtitle, low in the picture but above the Shorts interface.
-  sub(t,a,b,text,color='#fff'){this.cap(t,a,b,Array.isArray(text)?text:[text],{y:1270,size:84,color})}
+  // Automatic subtitles: every spoken line, a few words at a time, except lines marked `big` (those have their own caption).
+  subs(t,y=1320){for(const l of window.speech?.subs||[]){if(l.big||t<l.t||t>=l.end+.12)continue;
+    const g=[];for(const w of l.text.split(' ')){const c=g[g.length-1];if(!c||c.length>=4||/[.,?!]$/.test(c[c.length-1])&&c.length>1||(c.join(' ')+w).length>19)g.push([w]);else c.push(w)}
+    if(g.length>1){const z=g[g.length-1].join(' '),q=g[g.length-2].join(' ');if(z.length<9&&(q+z).length<26&&!/[.?!]$/.test(q)){g[g.length-2].push(...g.pop())}}
+    const n=g.map(c=>c.join('').length+2),sum=n.reduce((p,q)=>p+q,0);let u=l.t;g.forEach((c,i)=>{const e=u+(l.end-l.t)*n[i]/sum;this.cap(t,u,i===g.length-1?l.end+.12:e,[c.join(' ')],{y,size:92,color:l.who==='narrator'?'#ffe9b8':'#fff'});u=e})}}
+  // Our own subscribe button: pops in at a, gets pressed at p, leaves at b.
+  subscribe(t,a,p,b,y=330){if(t<a||t>=b)return;const x=this.x,on=t>=p,k=outBack(seg(t,a,a+.2))*(1-.12*Math.sin(Math.PI*seg(t,p-.08,p+.12)));x.save();x.translate(W/2,y);x.scale(k,k);
+    x.beginPath();x.roundRect(-330,-78,660,156,78);x.fillStyle=on?'#e9e7f2':'#ff2a3c';x.fill();x.lineWidth=16;x.strokeStyle='#1d1a2b';x.stroke();x.textAlign='center';x.textBaseline='middle';x.font='900 78px M';x.fillStyle=on?'#1d1a2b':'#fff';x.fillText(on?'SUBSCRIBED':'SUBSCRIBE',0,6);x.restore()}
   // Caption: lines of text, popping in. y stays inside 300..1350 so the Shorts interface never covers it.
   cap(t,a,b,lines,{y=430,size=112,color='#fff',hi='#ffd23f',rot=0,shake=0}={}){if(t<a||t>=b)return;const x=this.x,k=outBack(seg(t,a,a+.16)),n=Math.round(t*30);
     x.save();x.translate(W/2+(rnd(n)-.5)*shake,y+(rnd(n+7)-.5)*shake);x.rotate(rot);x.scale(k,k);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
