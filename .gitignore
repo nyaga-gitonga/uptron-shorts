@@ -3,3 +3,5 @@ node_modules/
 .env*
 *.pem
 *.key
+client_secret*.json
+__pycache__/

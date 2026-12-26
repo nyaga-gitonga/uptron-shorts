@@ -1,0 +1,29 @@
+# Uploads a review to YouTube when a new reviews/<name>.json reaches master.
+# The Google credential is in the "youtube" environment, which only master can use.
+name: Upload review to YouTube
+on:
+  push:
+    branches: [master]
+    paths: ["reviews/*.json"]
+permissions:
+  contents: read
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    # A re-run could upload the same video twice, so only the first attempt runs.
+    if: github.repository == 'nyaga-gitonga/uptron-shorts' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: youtube
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: python3 -I youtube/upload.py
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
