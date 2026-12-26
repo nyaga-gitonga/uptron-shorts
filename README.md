@@ -13,6 +13,7 @@ The studio behind **Bop & Slab**, a series of original blocky-comedy YouTube Sho
 Needs Node, Playwright with Chromium (`STUDIO_MODULES` sets where it is installed), Python with numpy and scipy, and ffmpeg.
 
 - `src/engine.js`: cast, props, camera, captions. `episodes/`: one file per story. `audio.py`: synthesised music and effects. `speech.py`: character voices ([Kokoro](https://github.com/thewh1teagle/kokoro-onnx), Apache-2.0).
+- `youtube/`: uploads indie game reviews straight to YouTube; see its README.
 - `PRODUCTION.md`: how an episode is written, checked and scheduled. `episodes.json`: what has been made.
 
 This repository is public. Never commit credentials or personal information; the studio needs none.
