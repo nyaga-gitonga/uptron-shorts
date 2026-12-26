@@ -1,0 +1,11 @@
+{
+  "name": "upload-test",
+  "mediaCommit": "fe7d30ba4e614f728c351f574f76e7c9158e916d",
+  "sha256": "f4bff1caf49ccdb2250b9cbd1bd89d5da4f11fcf27488862a539112df238fb9c",
+  "title": "Private upload test",
+  "description": "Private test of the upload route. Safe to delete.",
+  "tags": [
+    "test"
+  ],
+  "publishAt": null
+}
