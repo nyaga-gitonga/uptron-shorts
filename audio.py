@@ -32,6 +32,14 @@ def music(t0,t1,style):
             if n: put(mu,t,pluck(hz(n),.3),.2,.2 if i%2 else -.2)
             if i%8 in(0,3,6): [put(mu,t,pluck(hz(x),.35),.13) for x in c]
             i+=1
+    elif style=='sneak':  # tiptoe pizzicato in a minor key
+        b=60/112; bass=[45,52,45,52,41,48,40,47]; mel=[69,0,72,71,0,69,68,0,65,0,69,68,0,64,0,0]; i=0
+        while t0+i*b/2<t1-.05:
+            t=t0+i*b/2; n=mel[i%16]
+            if i%2==0: put(mu,t,pluck(hz(bass[(i//2)%8]),.3),.6)
+            else: put(mu,t,bp(noise(.03),1500,3500)*np.exp(-T(.03)*90),.3,.2)
+            if n: put(mu,t,pluck(hz(n),.16),.26,-.2); put(mu,t,bell(hz(n+12),.3),.07,.25)
+            i+=1
     else:
         b=60/104; ch=[(60,64,67,71),(57,60,64,67),(62,65,69,72),(55,59,62,65)]; i=0
         while t0+i*b/2<t1-.05:
@@ -67,6 +75,8 @@ def sfx(e):
     if k=='click': t=T(.07); return bp(noise(.07),900,6000)*np.exp(-t*80)+np.sin(2*np.pi*180*t)*np.exp(-t*50),.9
     if k=='alarm': t=T(1.15); return lp(np.sign(sweep(np.where((t%.3)<.15,880,620))),3000)*np.minimum(1,(1.15-t)*20),.26
     if k=='poof': t=T(.35); return lp(noise(.35),2200)*np.exp(-t*12)*np.minimum(1,t*90)+.6*sweep(900*np.exp(-t*8)+80)*np.exp(-t*9),.6
+    if k=='tick': t=T(.05); return bp(noise(.05),1800,6000)*np.exp(-t*110)+np.sin(2*np.pi*1150*t)*np.exp(-t*90)*.5,.4
+    if k=='creak': t=T(.75); return bp(np.sign(sweep(95+70*np.sin(np.pi*t/.75)+14*np.sin(t*47))),500,2600)*np.sin(np.pi*t/.75)**.7,.3
     raise SystemExit(f'unknown sound: {k}')
 for e in m['events']:
     if e['type']=='music': music(e['t'],e['to'],e['style']); mu[int(e['to']*SR):]=0; continue
