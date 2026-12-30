@@ -86,6 +86,21 @@ export const makeBop=()=>new Char({skin:0x5fe3b0,shirt:0x7a3ff2,pants:0x2b2350,s
 export const makeSlab=()=>new Char({skin:0x7f9bd1,shirt:0xff5a7a,pants:0xf4e3c1,shoe:0x8b5a3c,head:[1.02,1.62,.95],torso:[.95,.95,.62],leg:.55,deco(c){
   [[-.27,.7],[.22,.55],[-.12,.3],[.3,.2],[-.33,.12]].forEach(([x,y],i)=>c.torso.add(at(box(.17,.17,.04,i%2?0xffffff:0xffd23f,.02),x,y,.31)));
   c.head.add(at(box(.5,.12,.6,0x33406b,.05),0,c.H[1]+.03,0),at(box(1.08,.1,.5,0x33406b,.04),0,c.H[1]-.02,-.24));for(const s of[-1,1]){c.torso.add(at(box(.3,.1,.1,0xff8a9f,.04),s*.2,.9,.27));c.head.add(at(box(.12,.3,.26,0x7f9bd1,.05),s*.54,.75,0))}}});
+// Eggs: a faceted shell from polar angle a (top) to b (bottom), optionally with a broken, jagged rim. Base sits at y=0.
+export function eggAt(th,R=.95,H=2.1){return[R*Math.sin(th)*(1-.16*Math.cos(th)),H/2*(1+Math.cos(th))]}
+export function makeShell({R=.95,H=2.1,a=0,b=Math.PI,color=0xfff0d2,spots=[],n=14,rim=0,mat:M}={}){const g=new THREE.Group(),p=[];for(let i=0;i<=12;i++){const[x,y]=eggAt(lerp(b,a,i/12),R,H);p.push(new THREE.Vector2(Math.max(.001,x),y))}
+  M=M||mat(color,{roughness:.5,side:THREE.DoubleSide,flatShading:true});const m=new THREE.Mesh(new THREE.LatheGeometry(p,n),M);m.castShadow=m.receiveShadow=true;g.add(m);g.shell=M;
+  if(rim){const[x,y]=eggAt(rim>0?a:b,R,H);for(let i=0;i<n;i++){const q=i/n*6.283,c=new THREE.Mesh(new THREE.ConeGeometry(x*Math.PI/n*1.05,.2+.12*rnd(i),3),M);c.scale.z=.3;c.castShadow=true;c.position.set(Math.sin(q)*x,y+rim*.09,Math.cos(q)*x);c.rotation.set(rim>0?0:Math.PI,rim>0?q:-q,0,'YXZ');g.add(c)}}
+  for(const[th,ph,s,c]of spots){const[x,y]=eggAt(th,R,H),[x2,y2]=eggAt(th+.05,R,H),k=box(s*.82,s*.92,.1,mat(c,{roughness:.35}),s*.3);k.position.set(Math.sin(ph)*(x-.035),y,Math.cos(ph)*(x-.035));k.rotation.set(-Math.atan2(x2-x,y-y2)*1,ph,0,'YXZ');g.add(k)}
+  return g}
+// The Dragon: tiny, newly hatched, exhausted by everyone. Always wears the top of her eggshell.
+export const makeDragon=()=>new Char({skin:0xff5b45,shirt:0xff5b45,pants:0xe8432f,shoe:0xffc23d,head:[1.22,.92,.95],torso:[.74,.6,.6],leg:.26,deco(c){const G=()=>mat(0xffc23d,{roughness:.3}),V=()=>mat(0x7b4df0,{roughness:.45});
+  c.torso.add(at(box(.5,.5,.08,0xffe3a6,.05),0,.28,.29));for(const y of[.18,.34])c.torso.add(at(box(.46,.035,.03,0xf2b765,.01),0,y,.335));
+  for(const s of[-1,1]){const h=at(new THREE.Group(),s*.6,.62,-.1);h.add(at(box(.24,.2,.24,G(),.06),s*.08,0,0),at(box(.19,.3,.19,G(),.06),s*.2,.17,0),at(box(.12,.24,.12,G(),.05),s*.22,.4,0));c.head.add(h);
+    c.head.add(at(box(.1,.34,.3,V(),.05),s*.65,.3,0),at(box(.09,.05,.05,0x9c2418,.02),s*.09,.36,.485));
+    const w=at(new THREE.Group(),s*.32,.42,-.32);w.add(at(box(.5,.12,.1,V(),.04),s*.3,.16,0),at(box(.17,.42,.07,V(),.03),s*.14,-.04,0),at(box(.17,.32,.07,V(),.03),s*.32,.0,0),at(box(.17,.2,.07,V(),.03),s*.5,.06,0));c.torso.add(w);(c.wings=c.wings||[]).push(w)}
+  const tl=c.tail=at(new THREE.Group(),0,.1,-.3);tl.add(at(box(.34,.3,.4,0xff5b45,.1),0,0,-.15),at(box(.26,.24,.4,0xff5b45,.09),.12,.05,-.45),at(box(.2,.2,.36,0xff5b45,.08),.32,.16,-.62),at(box(.34,.34,.12,G(),.05),.5,.34,-.68));tl.children[3].rotation.z=.785;c.torso.add(tl);
+  const cap=c.cap=makeShell({R:.72,H:1.5,a:0,b:1.15,rim:-1,n:12,spots:[[.75,.5,.2,0xff8a5c],[.8,-.9,.16,0xffc23d]]});cap.position.set(0,-.12,-.04);cap.rotation.z=-.1;c.head.add(cap)}});
 export function makeDuck(){const g=new THREE.Group();const w=0xffffff;g.add(at(box(.55,.45,.75,w,.14),0,.42,0),at(box(.4,.45,.4,w,.12),0,.85,.28),at(box(.26,.1,.24,0xff9a1f,.04),0,.8,.56));
   for(const s of[-1,1]){g.add(at(box(.05,.1,.08,0x1d1a2b,.02),s*.2,.92,.36));g.add(at(box(.13,.2,.2,0xff9a1f,.04),s*.14,.1,0))}
   g.add(at(box(.32,.12,.32,0xffd23f,.03),0,1.12,.28));for(const[x,z]of[[-.11,.17],[.11,.17],[0,.39],[-.11,.39],[.11,.39]])g.add(at(box(.08,.14,.08,0xffd23f,.02),x,1.22,z));return g}

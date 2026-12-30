@@ -7,6 +7,8 @@ Dry comedy about video-game logic. **Bop** (mint-green cube head, orange beanie,
 
 New characters arrive gradually: at most one new recurring character every three episodes, starting from episode 4. Each needs one clear comic trait and a silhouette unlike the others. Add it to `src/engine.js` as a `makeName` function and describe it here. Never change an existing design.
 
+**The Dragon** (from episode 4; `makeDragon`, voice `dragon`): newly hatched, coral red, gold horns, stubby violet wings, always wearing the jagged top of her eggshell. Her one trait: she is minutes old and already exhausted by everyone. Dry, polite, half-closed eyes. She likes Slab and marshmallows. She has no name yet: episode 4 asks viewers for one, and Nyaga picks it. The next new character may arrive in episode 7 at the earliest.
+
 **The Narrator** (never seen) is a wise, warm, unhurried British storyteller, as if this were a grand nature documentary. He builds intrigue, then calmly contradicts what we just saw ("He did not have this."). He pities Bop and quietly respects Slab.
 
 ## Calls to action
