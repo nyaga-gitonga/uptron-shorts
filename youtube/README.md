@@ -18,7 +18,7 @@ Reviews and Bop & Slab Shorts go straight to YouTube from GitHub Actions. Shorts
 }
 ```
 
-`publishAt` must be 15 minutes to 3 days ahead. Use `null` to keep a video private. Every upload is marked as containing synthetic media and as not made for kids.
+`publishAt` must be 15 minutes to 3 days ahead. Use `null` to keep a video private. Every upload is marked as not made for kids. Reviews go under Gaming and are marked as containing synthetic media. Bop & Slab episodes (`bop-slab-epNN`) go under Film & Animation without that mark, because they are plainly cartoons; an episode with realistic content would need it.
 
 A failed run never repeats by itself, because that could post a video twice. Check YouTube Studio first, then add the manifest under a new name.
 

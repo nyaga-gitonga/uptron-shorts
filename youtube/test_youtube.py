@@ -102,6 +102,19 @@ class UploadTest(WithFakeGoogle):
         self.assertEqual(self.sent("/session")[0][3], VIDEO)
         self.assertIn("https://youtu.be/abcdefghijk", self.printed.getvalue())
 
+    def test_only_episodes_are_film_without_synthetic_label(self) -> None:
+        for name, category, synthetic in (("bop-slab-ep05", "1", False), ("a-game", "20", True),
+                                          ("bop-slab-ep05-review", "20", True)):
+            with self.subTest(name):
+                self.fake.calls.clear()
+                self.path = self.path.with_name(f"{name}.json")
+                self.write(name=name)
+                upload.main()
+                body = json.loads(self.sent("/upload")[0][3])
+                self.assertEqual((body["snippet"]["categoryId"], body["status"]["containsSyntheticMedia"]),
+                                 (category, synthetic))
+                self.assertIs(body["status"]["selfDeclaredMadeForKids"], False)
+
     def test_no_publish_time_stays_private(self) -> None:
         self.write(publishAt=None)
         upload.main()

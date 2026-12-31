@@ -22,7 +22,8 @@ MEDIA_URL = "https://raw.githubusercontent.com/nyaga-gitonga/uptron-shorts"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 CHANNEL_ID = "UCVoqOAR4aXVbwFnURv1eVdA"  # @uptronstudio
-GAMING = "20"
+GAMING, FILM_ANIMATION = "20", "1"
+SHORT = re.compile(r"bop-slab-ep\d{2,3}")  # cartoon episodes, sent by upload.sh
 MAX_BYTES = 256 * 1024 * 1024
 FIELDS = {"name", "mediaCommit", "sha256", "title", "description", "tags", "publishAt"}
 ATTEMPTS, TIMEOUT = 5, 300
@@ -112,11 +113,13 @@ def reason(error: urllib.error.HTTPError) -> str:
 
 
 def start_upload(manifest: dict, size: int, token: str) -> str:
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+    # YouTube asks for the synthetic-media label on realistic content; the Shorts are plainly cartoons.
+    short = SHORT.fullmatch(manifest["name"]) is not None
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": not short}
     if manifest["publishAt"]:
         status["publishAt"] = manifest["publishAt"]
     body = {"snippet": {"title": manifest["title"], "description": manifest["description"],
-                        "tags": manifest["tags"], "categoryId": GAMING, "defaultLanguage": "en"},
+                        "tags": manifest["tags"], "categoryId": FILM_ANIMATION if short else GAMING, "defaultLanguage": "en"},
             "status": status}
     request = urllib.request.Request(
         f"{UPLOAD_URL}?uploadType=resumable&part=snippet,status", json.dumps(body).encode(), {
