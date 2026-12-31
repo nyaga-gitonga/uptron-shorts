@@ -42,5 +42,6 @@ No begging, guilt, fake giveaways, false claims or "like if you agree". Log both
    Rendering takes about 25 s per second of video on 2 cores (roughly 15 to 20 minutes an episode), so run `make.sh` in the background with a log and wait for it to finish.
 1. `./make.sh epNN`, then `./check.sh epNN` must print OK.
 2. Look at the contact sheet. Is the joke clear without sound? Is anything cut off, overlapping, misspelt or unsafe? If in doubt, fix it. If it cannot be fixed, do not publish.
-3. `./publish.sh epNN`, then schedule the printed URL.
-4. Add the episode to `episodes.json` and push the code to `master`.
+3. Add the episode to `episodes.json` and commit the code to `master`.
+4. Write `out/epNN.youtube.json` (title, description, tags, publishAt), then run `./upload.sh epNN` **once**. It posts straight to YouTube, private until `publishAt`. Do not use Metricool for Shorts: its Free plan allows only 4 YouTube videos a month.
+5. Wait for the "Upload review to YouTube" run on that commit to succeed; its notice has the video link. If it fails, never re-run it: check YouTube Studio first, because a repeat could post the video twice.

@@ -1,6 +1,6 @@
 # Direct YouTube upload
 
-Reviews go straight to YouTube from GitHub Actions. Shorts still use Metricool.
+Reviews and Bop & Slab Shorts go straight to YouTube from GitHub Actions. Shorts are sent by `./upload.sh`, as `reviews/bop-slab-epNN.json`.
 
 1. The video goes on the `media` branch as `reviews/<name>.mp4`.
 2. `reviews/<name>.json` is added to `master`, one per commit.
