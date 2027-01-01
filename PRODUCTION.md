@@ -43,5 +43,6 @@ No begging, guilt, fake giveaways, false claims or "like if you agree". Log both
 1. `./make.sh epNN`, then `./check.sh epNN` must print OK.
 2. Look at the contact sheet. Is the joke clear without sound? Is anything cut off, overlapping, misspelt or unsafe? If in doubt, fix it. If it cannot be fixed, do not publish.
 3. Add the episode to `episodes.json` and commit the code to `master`.
-4. Write `out/epNN.youtube.json` (title, description, tags, publishAt), then run `./upload.sh epNN` **once**. It posts straight to YouTube, private until `publishAt`. Do not use Metricool for Shorts: its Free plan allows only 4 YouTube videos a month.
+4. Write `out/epNN.youtube.json` (title, description, tags, publishAt), then run `./upload.sh epNN` **once**. It posts straight to YouTube, private until `publishAt`. Do not use Metricool for YouTube: its Free plan allows only 4 YouTube videos a month.
 5. Wait for the "Upload review to YouTube" run on that commit to succeed; its notice has the video link. If it fails, never re-run it: check YouTube Studio first, because a repeat could post the video twice.
+6. Only after YouTube succeeds, schedule the same video **once** on TikTok (@uptronstudio) through Metricool, for the same time. Use the `media` branch file at the manifest's `mediaCommit`. Leave `#shorts` and YouTube out of the caption. If it fails, check the Metricool planner and do not send it again.
